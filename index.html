@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Metadata Comments</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+    }
+    ol {
+      list-style-type: decimal;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 10px;
+    }
+    .comment {
+      font-style: italic;
+    }
+    .username {
+      font-weight: bold;
+    }
+    .datetime {
+      font-size: 0.8em;
+      color: #666;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "websim-player": "https://cdn.jsdelivr.net/npm/@websim/player@latest/dist/websim-player.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <h1>Metadata Comments</h1>
+  <ol id="comments-list"></ol>
+
+  <script>
+    async function fetchComments() {
+      try {
+        const projectId = window.location.pathname.split('/').pop();
+        const response = await fetch(`/api/v1/projects/${projectId}/comments`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        return data.comments.data;
+      } catch (error) {
+        console.error("Could not fetch comments:", error);
+        return [];
+      }
+    }
+
+    async function renderComments() {
+      const comments = await fetchComments();
+      const commentsList = document.getElementById('comments-list');
+
+      comments.forEach(item => {
+        const comment = item.comment;
+        const listItem = document.createElement('li');
+        const usernameSpan = document.createElement('span');
+        usernameSpan.classList.add('username');
+        usernameSpan.textContent = comment.author.username + ': ';
+
+        const commentSpan = document.createElement('span');
+        commentSpan.classList.add('comment');
+        const commentText = comment.raw_content || '';
+        commentSpan.textContent = commentText + ' ';
+
+        const datetimeSpan = document.createElement('span');
+        datetimeSpan.classList.add('datetime');
+        const dateTime = new Date(comment.created_at).toLocaleString();
+        datetimeSpan.textContent = dateTime;
+
+        listItem.appendChild(usernameSpan);
+        listItem.appendChild(commentSpan);
+        listItem.appendChild(datetimeSpan);
+        commentsList.appendChild(listItem);
+      });
+    }
+
+    renderComments();
+  </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
